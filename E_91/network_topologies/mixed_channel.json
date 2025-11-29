@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "Mixed Channel Network",
+    "description": "Asymmetric network with different channel characteristics for Alice and Bob",
+    "version": "1.0",
+    "topology_type": "mixed"
+  },
+  "parameters": {
+    "fidelity": 0.85,
+    "detector_efficiency": 0.90,
+    "default_attenuation": 0,
+    "default_distance": 1000
+  },
+  "topology": {
+    "nodes": {
+      "alice": {
+        "name": "alice",
+        "type": "player",
+        "player_num": 0,
+        "description": "Alice with high-quality channel"
+      },
+      "bob": {
+        "name": "bob",
+        "type": "player",
+        "player_num": 1,
+        "description": "Bob with degraded channel"
+      },
+      "entanglement_node": {
+        "name": "ent_node",
+        "type": "bsm",
+        "description": "Central entanglement distribution"
+      },
+      "referee": {
+        "name": "ref",
+        "type": "referee"
+      }
+    },
+    "links": [
+      {
+        "source": "alice",
+        "destination": "entanglement_node",
+        "type": "quantum",
+        "distance": 1000,
+        "attenuation": 0.05,
+        "description": "Alice's high-quality fiber (low loss)"
+      },
+      {
+        "source": "bob",
+        "destination": "entanglement_node",
+        "type": "quantum",
+        "distance": 10000,
+        "attenuation": 0.5,
+        "description": "Bob's degraded fiber (high loss, long distance)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "Butterfly Network",
+    "description": "Butterfly topology with crossed paths between nodes",
+    "version": "1.0",
+    "topology_type": "butterfly"
+  },
+  "parameters": {
+    "fidelity": 0.90,
+    "detector_efficiency": 0.95,
+    "default_attenuation": 0.15,
+    "default_distance": 3000
+  },
+  "topology": {
+    "nodes": {
+      "alice": {
+        "name": "alice",
+        "type": "player",
+        "player_num": 0,
+        "description": "Left wing of butterfly"
+      },
+      "bob": {
+        "name": "bob",
+        "type": "player",
+        "player_num": 1,
+        "description": "Right wing of butterfly"
+      },
+      "entanglement_node": {
+        "name": "ent_node",
+        "type": "bsm",
+        "description": "Center node where paths cross"
+      },
+      "referee": {
+        "name": "ref",
+        "type": "referee"
+      }
+    },
+    "links": [
+      {
+        "source": "alice",
+        "destination": "entanglement_node",
+        "type": "quantum",
+        "distance": 3000,
+        "attenuation": 0.15,
+        "description": "Alice's primary path"
+      },
+      {
+        "source": "bob",
+        "destination": "entanglement_node",
+        "type": "quantum",
+        "distance": 3000,
+        "attenuation": 0.15,
+        "description": "Bob's primary path"
+      }
+    ]
+  }
+}

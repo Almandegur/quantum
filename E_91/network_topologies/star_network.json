@@ -1,0 +1,49 @@
+{
+  "name": "Star_Network_E91",
+  "nodes": [
+    {
+      "name": "alice",
+      "type": "end_node",
+      "seed": 0,
+      "player_num": 0
+    },
+    {
+      "name": "bob",
+      "type": "end_node",
+      "seed": 1,
+      "player_num": 1
+    },
+    {
+      "name": "bsm_node",
+      "type": "bsm_node",
+      "seed": 2
+    },
+    {
+      "name": "referee",
+      "type": "service_node",
+      "seed": 3
+    }
+  ],
+  "qconnections": [
+    {
+      "nodes": ["alice", "bsm_node"],
+      "attenuation": 0.2,
+      "distance": 5000,
+      "channel_type": "fiber"
+    },
+    {
+      "nodes": ["bob", "bsm_node"],
+      "attenuation": 0.2,
+      "distance": 5000,
+      "channel_type": "fiber"
+    }
+  ],
+  "cconnections": [],
+  "memo_size": 50,
+  "mem_fidelity": 0.95,
+  "mem_frequency": 2000,
+  "mem_efficiency": 1.0,
+  "mem_coherence_time": -1,
+  "mem_wavelength": 500,
+  "bsm_efficiency": 1.0
+}

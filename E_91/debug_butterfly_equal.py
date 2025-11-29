@@ -1,0 +1,44 @@
+"""Quick debug: Butterfly network with equal quality pairs (5 rounds)."""
+from network_parser import parse_network_topology
+from multi_pair_chsh_runner import MultiPairCHSHRunner
+import numpy as np
+
+# Parse butterfly network with equal pairs
+network = parse_network_topology("network_topologies/test_butterfly_equal.json")
+runner = MultiPairCHSHRunner(network, efficiency=1.0, debug=False)
+
+# Run just 5 rounds for quick feedback
+results = runner.run_chsh_games(rounds=5)
+
+# Print results
+print("\n" + "="*60)
+print("BUTTERFLY EQUAL QUALITY - DEBUG (5 rounds)")
+print("="*60)
+
+for pair_id, data in results.items():
+    print(f"\nPair: {pair_id}")
+    print(f"  Players: {data['players'][0]} <-> {data['players'][1]}")
+    print(f"  S-value: {data['S_value']:.4f} (need > 2.0 for Bell violation)")
+    print(f"  S-value: {data['S_value']:.4f} (need > 2.5 for high quality)")
+    print(f"  Win rate: {data['winrate']:.4f}")
+
+    # Show detailed expectation values
+    print(f"\n  Measurements:")
+    for setting, counts in data['measurements'].items():
+        total = sum(counts.values())
+        if total > 0:
+            matches = counts['00'] + counts['11']
+            mismatches = counts['01'] + counts['10']
+            E = (matches - mismatches) / total
+            print(f"    Setting {setting}: E = {E:+.3f} ({total} samples)")
+            print(f"      00:{counts['00']:2d}  01:{counts['01']:2d}  10:{counts['10']:2d}  11:{counts['11']:2d}")
+
+    # Status
+    if data['S_value'] > 2.5:
+        print(f"  ✓ PASS: High S-value")
+    elif data['S_value'] > 2.0:
+        print(f"  ⚠ MARGINAL: Bell violation but low S-value")
+    else:
+        print(f"  ✗ FAIL: No Bell violation")
+
+print("\n" + "="*60)

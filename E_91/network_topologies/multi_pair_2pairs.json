@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "name": "Two Simultaneous CHSH Pairs",
+    "description": "Network with 4 players running 2 independent CHSH games simultaneously",
+    "version": "1.0",
+    "topology_type": "multi_pair"
+  },
+  "parameters": {
+    "fidelity": 0.95,
+    "efficiency": 1.0,
+    "guarantee_entanglement": true,
+    "debug": false
+  },
+  "chsh_pairs": [
+    {
+      "pair_id": "alice_bob",
+      "player1": {
+        "name": "alice",
+        "type": "player",
+        "qubit_index": 0
+      },
+      "player2": {
+        "name": "bob",
+        "type": "player",
+        "qubit_index": 1
+      },
+      "bsm_node": {
+        "name": "bsm_alice_bob",
+        "type": "bsm"
+      },
+      "quantum_channels": [
+        {
+          "source": "alice",
+          "destination": "bsm_alice_bob",
+          "distance": 1000,
+          "attenuation": 0.0
+        },
+        {
+          "source": "bob",
+          "destination": "bsm_alice_bob",
+          "distance": 1000,
+          "attenuation": 0.0
+        }
+      ],
+      "chsh_angles": {
+        "theta1": 0.0,
+        "theta2": 0.7853981633974483,
+        "theta3": 0.39269908169872414,
+        "theta4": 1.1780972450961724,
+        "description": "Optimal CHSH angles (0, π/4, π/8, 3π/8)"
+      }
+    },
+    {
+      "pair_id": "charlie_diana",
+      "player1": {
+        "name": "charlie",
+        "type": "player",
+        "qubit_index": 0
+      },
+      "player2": {
+        "name": "diana",
+        "type": "player",
+        "qubit_index": 1
+      },
+      "bsm_node": {
+        "name": "bsm_charlie_diana",
+        "type": "bsm"
+      },
+      "quantum_channels": [
+        {
+          "source": "charlie",
+          "destination": "bsm_charlie_diana",
+          "distance": 1000,
+          "attenuation": 0.0
+        },
+        {
+          "source": "diana",
+          "destination": "bsm_charlie_diana",
+          "distance": 1000,
+          "attenuation": 0.0
+        }
+      ],
+      "chsh_angles": {
+        "theta1": 0.0,
+        "theta2": 0.7853981633974483,
+        "theta3": 0.39269908169872414,
+        "theta4": 1.1780972450961724,
+        "description": "Optimal CHSH angles (0, π/4, π/8, 3π/8)"
+      }
+    }
+  ],
+  "referee": {
+    "name": "referee",
+    "type": "referee",
+    "description": "Shared referee for both CHSH games"
+  },
+  "simulation_parameters": {
+    "rounds_per_pair": 1000,
+    "expected_S_value": 2.828,
+    "expected_winrate": 0.853
+  }
+}

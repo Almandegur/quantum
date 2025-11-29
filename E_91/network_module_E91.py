@@ -265,9 +265,9 @@ class RefereeProtocol(Protocol):
         self.own.protocols.append(self)
         self.tl = tl
         self.players = players
-        self.inputs = []
+        self.inputs = {}  # Changed to dict: {player_name: input_bit}
         self.msgs_rec = 0
-        self.keys = []
+        self.keys = {}  # Changed to dict: {player_name: qstate_key}
         self.result = None
         self.eff = eff
         self.debug = debug
@@ -280,28 +280,35 @@ class RefereeProtocol(Protocol):
     # Define a function to generate a random input (0 or 1) and send it to a player
     def sendBit(self, player_prot: str, player_node: str):
         bit = random.randint(0, 1)
-        self.inputs.append(bit)
+        self.inputs[player_node] = bit  # Store by player name
         msg = Message(MsgType(bit), player_prot)
         self.own.send_message(player_node, msg)
     
     # Define a function to handle player's responses
-    def received_message(self, src: str, msg: Message):      
+    def received_message(self, src: str, msg: Message):
         self.msgs_rec += 1
-        
+
         src_node = getNodeFromName(src, self.players)
         key = src_node.get_components_by_type('Memory')[0].qstate_key
-        self.keys.append(key)
+        self.keys[src] = key  # Store by player name
         circ = src_node.shared_circ
-        
+
         #If both players have responded, the referee runs their circuit and measures their qubits
-        if (self.msgs_rec == 2):   
+        if (self.msgs_rec == 2):
             if (self.guar_ent):
                 assert src_node.get_components_by_type('Memory')[0].entangled_memory['node_id'] != None, 'Entanglement generation failed'
-            
+
             circ.measure(0)
             circ.measure(1)
-            res = self.tl.quantum_manager.run_circuit(circ, self.keys, random.random())
+            # Build keys list in player order for circuit execution
+            keys_list = [self.keys[player.name] for player in self.players]
+            res = self.tl.quantum_manager.run_circuit(circ, keys_list, random.random())
             self.adjudicate_round(self.inputs, res)
+
+            # Clear state for next round AFTER adjudicate_round uses the keys
+            self.msgs_rec = 0
+            self.keys = {}
+            self.inputs = {}
             
     # Define a function to check if player responses met their win condition, return a win if so
     # def adjudicate_round(self, inp: list[int], res: dict[int, int]):       
@@ -336,14 +343,23 @@ class RefereeProtocol(Protocol):
     #     key = (a_inp, b_inp)
     #     val = f"{a_res}{b_res}"
     #     self.results[key][val] += 1
-    def adjudicate_round(self, inp: list[int], res: dict[int, int]):
+    def adjudicate_round(self, inp: dict[str, int], res: dict[int, int]):
     # channel/detector flip noise on RAW bits
-        if random.random() > self.eff:
-            res[0] ^= 1
-        if random.random() > self.eff:
-            res[1] ^= 1
+        # Get player names from self.players (in order)
+        player1_name = self.players[0].name
+        player2_name = self.players[1].name
 
-        a_inp, b_inp = inp
+        # Get keys for each player
+        key1 = self.keys[player1_name]
+        key2 = self.keys[player2_name]
+
+        if random.random() > self.eff:
+            res[key1] ^= 1
+        if random.random() > self.eff:
+            res[key2] ^= 1
+
+        a_inp = inp[player1_name]
+        b_inp = inp[player2_name]
 
         # configurable mapping flips (±1↔{0,1} convention)
         # FLIP_ALICE = True
@@ -351,8 +367,9 @@ class RefereeProtocol(Protocol):
         # a_res = (1 - res[0]) if FLIP_ALICE else res[0]
         # b_res = (1 - res[1]) if FLIP_BOB   else res[1]
 
-        a_res = res[0]
-        b_res = res[1]
+        # res is a dict keyed by qstate_key, get results by the keys we sent
+        a_res = res[key1]
+        b_res = res[key2]
 
         target = a_inp & b_inp
         win = (a_res ^ b_res) == target
@@ -394,7 +411,21 @@ class RefereeProtocol(Protocol):
             return max(min(val, 1.0), -1.0)
 
         E = {k: expectation(v) for k, v in self.results.items()}
-        S = abs(E[(0, 0)] + E[(0, 1)] + E[(1, 0)] - E[(1, 1)])
+
+        # Try all valid CHSH combinations and return maximum
+        keys = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        Es = [E[k] for k in keys]
+        best_S = 0.0
+
+        for signs in itertools.product([-1, 1], repeat=4):
+            # Valid CHSH forms have product of signs = -1
+            if signs[0] * signs[1] * signs[2] * signs[3] != -1:
+                continue
+            S_val = abs(sum(s * e for s, e in zip(signs, Es)))
+            if S_val > best_S:
+                best_S = S_val
+
+        S = best_S
 
     # --- Added: per-setting and global winrate logging ---
         # total_rounds = 0
@@ -520,7 +551,7 @@ class BobProtocol(Protocol):
 # This code creates a Game class to manage the creation and simulation of individual games
 
 class Game:
-    def __init__(self,debug: bool = False, fid: int = 1, freq: int = 1, eff: int = 1, 
+    def __init__(self, topology_path: str, debug: bool = False, fid: int = 1, freq: int = 1, eff: int = 1,
                  wave: int = 1,guarantee_entanglement: bool = True,deltas = None):
         self.games = 100
         self.wins = 0

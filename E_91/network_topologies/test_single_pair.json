@@ -1,0 +1,64 @@
+{
+  "stop_time": 10e12,
+  "network_config": {
+    "name": "Test_Single_Pair",
+    "description": "Single CHSH pair for unit testing",
+    "version": "1.0"
+  },
+  "all_node": [
+    {
+      "name": "alice",
+      "type": "end_node",
+      "seed": 0,
+      "memo_fidelity": 0.95,
+      "memo_efficiency": 1.0,
+      "memo_coherence_time": -1
+    },
+    {
+      "name": "bob",
+      "type": "end_node",
+      "seed": 1,
+      "memo_fidelity": 0.95,
+      "memo_efficiency": 1.0,
+      "memo_coherence_time": -1
+    },
+    {
+      "name": "bsm_alice_bob",
+      "type": "bsm_node",
+      "seed": 2,
+      "bsm_efficiency": 1.0
+    },
+    {
+      "name": "referee",
+      "type": "service_node",
+      "seed": 3
+    }
+  ],
+  "all_q_connect": [
+    {
+      "node_1": "alice",
+      "node_2": "bsm_alice_bob",
+      "attenuation": 0.0,
+      "distance": 1000,
+      "channel_type": "fiber"
+    },
+    {
+      "node_1": "bob",
+      "node_2": "bsm_alice_bob",
+      "attenuation": 0.0,
+      "distance": 1000,
+      "channel_type": "fiber"
+    }
+  ],
+  "all_c_channel": [],
+  "all_c_connect": [],
+  "chsh_pairs": [
+    {
+      "pair_id": "alice_bob",
+      "player1": "alice",
+      "player2": "bob",
+      "bsm_node": "bsm_alice_bob",
+      "chsh_angles": [0.7854, 0.0, 1.1781, 0.3927]
+    }
+  ]
+}
