@@ -1,0 +1,72 @@
+================================================================================
+🔬 COMPREHENSIVE OPTIMIZER TEST: NM, COBYQA, and Hybrid Methods
+================================================================================
+
+================================================================================
+TEST 1/3
+================================================================================
+  [1/4] Running Pure Nelder-Mead... S=2.0611, evals=159, time=200.5s
+  [2/4] Running Pure COBYQA... S=2.0705, evals=63, time=79.9s
+  [3/4] Running Hybrid 60/40 (COBYQA->NM)... S=2.2561, evals=178, time=164.0s
+  [4/4] Running Hybrid Adaptive... S=1.7631, evals=174, time=142.3s
+
+================================================================================
+TEST 2/3
+================================================================================
+  [1/4] Running Pure Nelder-Mead... S=1.2010, evals=246, time=200.5s
+  [2/4] Running Pure COBYQA... S=2.1651, evals=62, time=58.6s
+  [3/4] Running Hybrid 60/40 (COBYQA->NM)... S=2.9048, evals=164, time=131.3s
+  [4/4] Running Hybrid Adaptive... S=2.6970, evals=63, time=47.9s
+
+================================================================================
+TEST 3/3
+================================================================================
+  [1/4] Running Pure Nelder-Mead... S=2.1492, evals=265, time=200.4s
+  [2/4] Running Pure COBYQA... S=2.1651, evals=60, time=42.6s
+  [3/4] Running Hybrid 60/40 (COBYQA->NM)... S=2.4945, evals=151, time=798.8s
+  [4/4] Running Hybrid Adaptive... S=1.9809, evals=62, time=1073.5s
+
+================================================================================
+📊 COMPREHENSIVE COMPARISON (100 iterations)
+================================================================================
+
+Method                   Mean S      Std S   Mean Evals    Mean Time    Bell?
+--------------------------------------------------------------------------------
+Pure NM                  1.8038     0.4278        223.3        200.5s     ✗ NO
+Pure COBYQA              2.1336     0.0446         61.7         60.4s    ✓ YES
+Hybrid 60/40             2.5518     0.2679        164.3        364.7s    ✓ YES
+Hybrid Adaptive          2.1470     0.3989         99.7        421.2s    ✓ YES
+
+================================================================================
+RANKING (by Mean S-parameter):
+================================================================================
+1. Hybrid 60/40         S=2.5518, evals=164, time=364.7s
+2. Hybrid Adaptive      S=2.1470, evals=100, time=421.2s
+3. Pure COBYQA          S=2.1336, evals=62, time=60.4s
+4. Pure NM              S=1.8038, evals=223, time=200.5s
+
+================================================================================
+
+Traceback (most recent call last):
+  File "/Users/muhammed/Desktop/Programming/Quant/comprehensive_optimizer_test_100iter.py", line 347, in <module>
+    json.dump(results_json, f, indent=2)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+                 ^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type bool is not JSON serializable

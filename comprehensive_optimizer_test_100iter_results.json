@@ -1,0 +1,35 @@
+{
+  "config": {
+    "fidelity": 0.9,
+    "precision": 200,
+    "num_tests": 3,
+    "max_iterations": 100,
+    "max_time_per_method": 200
+  },
+  "results": {
+    "pure_nm": [
+      {
+        "S": 2.0611111111111113,
+        "evals": 159,
+        "time": 200.45689296722412,
+        "converged": true
+      },
+      {
+        "S": 1.2009863774569658,
+        "evals": 246,
+        "time": 200.4840178489685,
+        "converged": true
+      },
+      {
+        "S": 2.149228416094983,
+        "evals": 265,
+        "time": 200.42598605155945,
+        "converged": true
+      }
+    ],
+    "pure_cobyqa": [
+      {
+        "S": 2.0704761904761906,
+        "evals": 63,
+        "time": 79.90947604179382,
+        "converged": 
