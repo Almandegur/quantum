@@ -5,14 +5,14 @@ import numpy as np
 
 # Parse butterfly network with asymmetric pairs (good + degraded)
 network = parse_network_topology("network_topologies/test_butterfly_asymmetric.json")
-runner = MultiPairCHSHRunner(network, efficiency=1.0, debug=False)
+runner = MultiPairCHSHRunner(network, efficiency=1.0, debug=False, guarantee_entanglement=False)
 
-# Run just 5 rounds for quick feedback
-results = runner.run_chsh_games(rounds=5)
+# Run 20 rounds to ensure all measurement settings are sampled
+results = runner.run_chsh_games(rounds=20)
 
 # Print results
 print("\n" + "="*60)
-print("BUTTERFLY ASYMMETRIC QUALITY - DEBUG (5 rounds)")
+print("BUTTERFLY ASYMMETRIC QUALITY - DEBUG (20 rounds)")
 print("="*60)
 
 for pair_id, data in results.items():

@@ -124,7 +124,11 @@ class MultiPairCHSHRunner:
         for round_num in range(rounds):
             for pair in pairs_to_process:
                 # Generate entanglement for this pair
-                self._generate_entanglement(pair)
+                ent_result = self._generate_entanglement(pair)
+
+                # Skip this round if entanglement failed
+                if ent_result is None and self.guar_ent:
+                    continue
 
                 # Get angles for this pair
                 if custom_angles and pair['pair_id'] in custom_angles:
@@ -144,7 +148,7 @@ class MultiPairCHSHRunner:
         return self._compile_results(pairs_to_run)
 
     def _generate_entanglement(self, pair: Dict):
-        """Generate entanglement for a pair."""
+        """Generate entanglement for a pair. Returns None if entanglement fails after max retries."""
         player1 = pair['player1']
         player2 = pair['player2']
         bsm_node = pair['bsm_node']
@@ -158,11 +162,22 @@ class MultiPairCHSHRunner:
         # Ensure entanglement if required
         if self.guar_ent:
             mem = player1.get_components_by_type('Memory')[0]
-            while mem.entangled_memory['node_id'] is None:
+            max_retries = 10000  # Increased from 1000 to 10000
+            retries = 0
+            while mem.entangled_memory['node_id'] is None and retries < max_retries:
                 generate_entanglement(player1, player2, bsm_node)
                 player1.protocols[0].start()
                 player2.protocols[0].start()
                 self.timeline.run()
+                retries += 1
+
+            if mem.entangled_memory['node_id'] is None:
+                # Skip this round instead of crashing
+                if self.debug:
+                    print(f"[WARNING] Failed to generate entanglement for pair {pair['pair_id']} after {max_retries} retries, skipping round")
+                return None  # Signal that this round should be skipped
+
+        return True  # Success
 
     def _play_chsh_round(self, pair: Dict, theta1, theta2, theta3, theta4) -> bool:
         """Play single CHSH round for a pair."""

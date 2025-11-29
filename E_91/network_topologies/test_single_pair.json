@@ -58,7 +58,7 @@
       "player1": "alice",
       "player2": "bob",
       "bsm_node": "bsm_alice_bob",
-      "chsh_angles": [0.7854, 0.0, 1.1781, 0.3927]
+      "chsh_angles": [0.7854, 0.0, -0.3927, 0.3927]
     }
   ]
 }
