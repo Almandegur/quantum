@@ -1,20 +1,45 @@
 import sys
-sys.path.insert(0, '/Users/muhammed/Desktop/Programming/Quant/E_91')
+import os
+# Fix UTF-8 encoding for Windows console
+if sys.platform == 'win32':
+    import codecs
+    sys.stdout = codecs.getwriter('utf-8')(sys.stdout.buffer, 'strict')
+    sys.stderr = codecs.getwriter('utf-8')(sys.stderr.buffer, 'strict')
+
+# Fix path for Windows
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'E_91'))
 import network_module_E91
 from scipy.optimize import minimize
 import numpy as np
 import time
 import json
+import argparse
+
+# Parse command line arguments for different configurations
+parser = argparse.ArgumentParser(description='Run optimizer comparison tests')
+parser.add_argument('--fidelity', type=float, default=0.9, help='Network fidelity (default: 0.9)')
+parser.add_argument('--precision', type=int, default=200, help='Rounds per evaluation (default: 200)')
+parser.add_argument('--num-tests', type=int, default=3, help='Number of tests (default: 3)')
+parser.add_argument('--max-iter', type=int, default=100, help='Max iterations (default: 100)')
+parser.add_argument('--max-time', type=int, default=200, help='Max time per method in seconds (default: 200)')
+args = parser.parse_args()
 
 print("=" * 80)
 print("🔬 COMPREHENSIVE OPTIMIZER TEST: NM, COBYQA, and Hybrid Methods")
 print("=" * 80)
+print(f"Configuration:")
+print(f"  Fidelity: {args.fidelity}")
+print(f"  Precision: {args.precision} rounds per evaluation")
+print(f"  Number of tests: {args.num_tests}")
+print(f"  Max iterations: {args.max_iter}")
+print(f"  Max time per method: {args.max_time}s")
+print("=" * 80)
 
-fidelity = 0.9
-precision = 200  # rounds per evaluation
-num_tests = 3    # Multiple tests for consistency
-max_iter = 100   # Total iterations per optimizer
-max_time_per_method = 200  # 200 seconds (3.3 min) max per method
+fidelity = args.fidelity
+precision = args.precision
+num_tests = args.num_tests
+max_iter = args.max_iter
+max_time_per_method = args.max_time
 
 def wrap_angles(x):
     y = (x + np.pi) % (2*np.pi) - np.pi
@@ -32,8 +57,8 @@ for _ in range(num_tests):
 all_results = {
     'pure_nm': [],
     'pure_cobyqa': [],
-    'hybrid_60_40': [],  # COBYQA 60 iters -> NM 40 iters
-    'hybrid_adaptive': []  # Adaptive switching based on progress
+    'hybrid_60_40': [],
+    'hybrid_adaptive': []
 }
 
 for test_idx, deltas in enumerate(test_deltas):
@@ -41,11 +66,8 @@ for test_idx, deltas in enumerate(test_deltas):
     print(f"TEST {test_idx + 1}/{num_tests}")
     print(f"{'='*80}")
 
-    # ========================================================================
     # 1. PURE NELDER-MEAD
-    # ========================================================================
     print("  [1/4] Running Pure Nelder-Mead...", end='', flush=True)
-
     class NMTracker:
         def __init__(self):
             self.S_best = -np.inf
@@ -72,7 +94,6 @@ for test_idx, deltas in enumerate(test_deltas):
                       options={'maxiter': max_iter, 'adaptive': True, 'disp': False})
     nm_time = time.time() - nm_start
 
-    # Validation
     game = network_module_E91.Game(deltas=deltas, fid=fidelity)
     _, _, S_nm_final, _ = game.run_e91(num_rounds=precision,
                                         alphas_alice=nm.best_angles[0:3],
@@ -84,14 +105,10 @@ for test_idx, deltas in enumerate(test_deltas):
         'time': nm_time,
         'converged': res_nm.success
     })
-
     print(f" S={S_nm_final:.4f}, evals={nm.num_evals}, time={nm_time:.1f}s")
 
-    # ========================================================================
     # 2. PURE COBYQA
-    # ========================================================================
     print("  [2/4] Running Pure COBYQA...", end='', flush=True)
-
     class COBTracker:
         def __init__(self):
             self.S_best = -np.inf
@@ -118,7 +135,6 @@ for test_idx, deltas in enumerate(test_deltas):
                        options={'maxiter': max_iter})
     cob_time = time.time() - cob_start
 
-    # Validation
     game = network_module_E91.Game(deltas=deltas, fid=fidelity)
     _, _, S_cob_final, _ = game.run_e91(num_rounds=precision,
                                          alphas_alice=cob.best_angles[0:3],
@@ -130,14 +146,10 @@ for test_idx, deltas in enumerate(test_deltas):
         'time': cob_time,
         'converged': res_cob.success
     })
-
     print(f" S={S_cob_final:.4f}, evals={cob.num_evals}, time={cob_time:.1f}s")
 
-    # ========================================================================
-    # 3. HYBRID 60/40: COBYQA (60 iters) -> Nelder-Mead (40 iters)
-    # ========================================================================
+    # 3. HYBRID 60/40
     print("  [3/4] Running Hybrid 60/40 (COBYQA->NM)...", end='', flush=True)
-
     class Hybrid6040Tracker:
         def __init__(self):
             self.S_best = -np.inf
@@ -147,7 +159,6 @@ for test_idx, deltas in enumerate(test_deltas):
 
     h60 = Hybrid6040Tracker()
 
-    # Phase 1: COBYQA for 60 iterations
     def obj_h60_phase1(x):
         if time.time() - h60.start > max_time_per_method:
             return -h60.S_best
@@ -162,9 +173,8 @@ for test_idx, deltas in enumerate(test_deltas):
 
     h60_start = time.time()
     res_h60_p1 = minimize(obj_h60_phase1, [np.pi/2]*3, method='COBYQA',
-                          options={'maxiter': 60})
+                          options={'maxiter': int(0.6*max_iter)})
 
-    # Phase 2: Nelder-Mead for 40 iterations, starting from COBYQA result
     def obj_h60_phase2(x):
         if time.time() - h60.start > max_time_per_method:
             return -h60.S_best
@@ -178,10 +188,9 @@ for test_idx, deltas in enumerate(test_deltas):
         return -S
 
     res_h60_p2 = minimize(obj_h60_phase2, h60.best_angles, method='Nelder-Mead',
-                          options={'maxiter': 40, 'adaptive': True})
+                          options={'maxiter': int(0.4*max_iter), 'adaptive': True})
     h60_time = time.time() - h60_start
 
-    # Validation
     game = network_module_E91.Game(deltas=deltas, fid=fidelity)
     _, _, S_h60_final, _ = game.run_e91(num_rounds=precision,
                                          alphas_alice=h60.best_angles[0:3],
@@ -193,14 +202,10 @@ for test_idx, deltas in enumerate(test_deltas):
         'time': h60_time,
         'converged': res_h60_p2.success
     })
-
     print(f" S={S_h60_final:.4f}, evals={h60.num_evals}, time={h60_time:.1f}s")
 
-    # ========================================================================
-    # 4. HYBRID ADAPTIVE: Switch based on convergence rate
-    # ========================================================================
+    # 4. HYBRID ADAPTIVE
     print("  [4/4] Running Hybrid Adaptive...", end='', flush=True)
-
     class HybridAdaptiveTracker:
         def __init__(self):
             self.S_best = -np.inf
@@ -211,7 +216,6 @@ for test_idx, deltas in enumerate(test_deltas):
 
     had = HybridAdaptiveTracker()
 
-    # Start with COBYQA
     def obj_had_phase1(x):
         if time.time() - had.start > max_time_per_method:
             return -had.S_best
@@ -227,12 +231,10 @@ for test_idx, deltas in enumerate(test_deltas):
 
     had_start = time.time()
     res_had_p1 = minimize(obj_had_phase1, [np.pi/2]*3, method='COBYQA',
-                          options={'maxiter': 50})
+                          options={'maxiter': int(0.5*max_iter)})
 
-    # Check if we're still improving significantly
     if len(had.S_history) >= 10:
         recent_improvement = had.S_history[-1] - had.S_history[-10]
-        # If improvement is small, switch to Nelder-Mead for refinement
         if recent_improvement < 0.1:
             def obj_had_phase2(x):
                 if time.time() - had.start > max_time_per_method:
@@ -247,11 +249,10 @@ for test_idx, deltas in enumerate(test_deltas):
                 return -S
 
             res_had_p2 = minimize(obj_had_phase2, had.best_angles, method='Nelder-Mead',
-                                  options={'maxiter': 50, 'adaptive': True})
+                                  options={'maxiter': int(0.5*max_iter), 'adaptive': True})
 
     had_time = time.time() - had_start
 
-    # Validation
     game = network_module_E91.Game(deltas=deltas, fid=fidelity)
     _, _, S_had_final, _ = game.run_e91(num_rounds=precision,
                                          alphas_alice=had.best_angles[0:3],
@@ -263,14 +264,11 @@ for test_idx, deltas in enumerate(test_deltas):
         'time': had_time,
         'converged': True
     })
-
     print(f" S={S_had_final:.4f}, evals={had.num_evals}, time={had_time:.1f}s")
 
-# ============================================================================
 # FINAL COMPARISON
-# ============================================================================
 print(f"\n{'='*80}")
-print("📊 COMPREHENSIVE COMPARISON (100 iterations)")
+print(f"📊 COMPREHENSIVE COMPARISON ({max_iter} iterations max)")
 print(f"{'='*80}\n")
 
 print(f"{'Method':<20} {'Mean S':>10} {'Std S':>10} {'Mean Evals':>12} {'Mean Time':>12} {'Bell?':>8}")
@@ -298,7 +296,6 @@ print(f"\n{'='*80}")
 print("RANKING (by Mean S-parameter):")
 print(f"{'='*80}")
 
-# Sort methods by mean S
 method_means = []
 for method_name, method_key in [
     ('Pure NM', 'pure_nm'),
@@ -318,7 +315,7 @@ for rank, (name, mean_S, key) in enumerate(method_means, 1):
 
 print(f"\n{'='*80}\n")
 
-# Save results to JSON
+# Save results
 results_json = {
     'config': {
         'fidelity': fidelity,
@@ -343,7 +340,8 @@ for method_key in all_results.keys():
         'mean_time': float(np.mean(times))
     }
 
-with open('comprehensive_optimizer_test_100iter_results.json', 'w') as f:
+filename = f'optimizer_results_iter{max_iter}_fid{fidelity}.json'
+with open(filename, 'w') as f:
     json.dump(results_json, f, indent=2)
 
-print("✅ Results saved to: comprehensive_optimizer_test_100iter_results.json")
+print(f"✅ Results saved to: {filename}")

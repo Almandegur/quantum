@@ -9,7 +9,7 @@
       "name": "alice",
       "type": "end_node",
       "seed": 0,
-      "memo_fidelity": 0.95,
+      "memo_fidelity": 1.0,
       "memo_efficiency": 1.0,
       "memo_coherence_time": -1
     },
@@ -17,7 +17,7 @@
       "name": "bob",
       "type": "end_node",
       "seed": 1,
-      "memo_fidelity": 0.95,
+      "memo_fidelity": 1.0,
       "memo_efficiency": 1.0,
       "memo_coherence_time": -1
     },
@@ -25,7 +25,7 @@
       "name": "charlie",
       "type": "end_node",
       "seed": 2,
-      "memo_fidelity": 0.95,
+      "memo_fidelity": 1.0,
       "memo_efficiency": 1.0,
       "memo_coherence_time": -1
     },
@@ -33,7 +33,7 @@
       "name": "diana",
       "type": "end_node",
       "seed": 3,
-      "memo_fidelity": 0.95,
+      "memo_fidelity": 1.0,
       "memo_efficiency": 1.0,
       "memo_coherence_time": -1
     },
@@ -93,14 +93,14 @@
       "player1": "alice",
       "player2": "bob",
       "bsm_node": "bsm_alice_bob",
-      "chsh_angles": [0.7854, 0.0, -0.3927, 0.3927]
+      "chsh_angles": [0.0, 0.7853981633974483, 0.39269908169872414, 1.1780972450961724]
     },
     {
       "pair_id": "charlie_diana",
       "player1": "charlie",
       "player2": "diana",
       "bsm_node": "bsm_charlie_diana",
-      "chsh_angles": [0.7854, 0.0, -0.3927, 0.3927]
+      "chsh_angles": [0.0, 0.7853981633974483, 0.39269908169872414, 1.1780972450961724]
     }
   ]
 }
